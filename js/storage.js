@@ -1,4 +1,4 @@
-// storage.js: holds the data, checks it, and saves, loads, exports and imports it
+// storage.js: holds the data, checks it, and saves and loads it with localStorage
 
 const STORAGE_KEY = "studentBudgetManager";
 const CURRENCY_KEY = "studentBudgetCurrency";
@@ -14,17 +14,30 @@ const INCOME_CATEGORIES = ["Scholarship", "Family Support", "Part-time Job", "Ot
 let appData = { transactions: [], budgets: {} };
 let selectedCurrency = "TRY";
 
+// getCategories("income") gives the income list, "expense" gives the expense list
 function getCategories(type) {
   return type === "income" ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
 }
 
+// Returns the transaction with this id, or null if there is none
+function findTransactionById(id) {
+  for (let i = 0; i < appData.transactions.length; i++) {
+    if (appData.transactions[i].id === id) {
+      return appData.transactions[i];
+    }
+  }
+  return null;
+}
+
 /* ---------- Save and load ---------- */
 
+// Returns false if localStorage is blocked or full, so the user can be told
 function saveData() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+    return true;
   } catch (error) {
-    // Ignore storage errors if localStorage is blocked or full
+    return false;
   }
 }
 
@@ -34,8 +47,11 @@ function loadData() {
     if (savedData !== null) {
       appData = savedData;
     }
+    if (localStorage.getItem(CURRENCY_KEY) === "USD") {
+      selectedCurrency = "USD";
+    }
   } catch (error) {
-    // Keep default empty data if localStorage is unavailable
+    // localStorage is blocked, so the app starts empty
   }
 }
 
@@ -43,204 +59,64 @@ function saveCurrency() {
   try {
     localStorage.setItem(CURRENCY_KEY, selectedCurrency);
   } catch (error) {
-    // Ignore storage errors if localStorage is blocked or full
+    // localStorage is blocked, so the choice is lost when the page closes
   }
 }
 
-function loadCurrency() {
-  try {
-    const saved = localStorage.getItem(CURRENCY_KEY);
-    if (saved === "TRY" || saved === "USD") {
-      selectedCurrency = saved;
-    }
-  } catch (error) {
-    // Keep default TRY if localStorage is unavailable
-  }
-}
+/* ---------- Check the data ---------- */
 
-/* ---------- Validation ---------- */
-
-// Returns a clean data object, or null if the text is not valid data
+// Turns JSON text into a clean data object. Returns null if anything in it is wrong.
+// Used when the app starts and when a file is imported.
 function parseData(text) {
   try {
     const data = JSON.parse(text);
-    return isValidData(data) ? copyCleanData(data) : null;
+
+    // 1. There must be a transaction list and a budgets object
+    if (!Array.isArray(data.transactions) || Array.isArray(data.budgets)
+      || typeof data.budgets !== "object" || data.budgets === null) {
+      return null;
+    }
+
+    // 2. Check every transaction and copy only the fields we know
+    const transactions = [];
+    const usedIds = [];
+    for (let i = 0; i < data.transactions.length; i++) {
+      const item = data.transactions[i];
+      const isValid = typeof item.id === "string" && item.id.trim() !== ""
+        && (item.type === "income" || item.type === "expense")
+        && isValidAmount(item.amount)
+        && getCategories(item.type).includes(item.category)
+        && isRealDate(item.date)
+        && typeof item.description === "string" && item.description.trim() !== "";
+      // Edit and delete find a transaction by its id, so two must never share one
+      if (!isValid || usedIds.includes(item.id.trim())) {
+        return null;
+      }
+      usedIds.push(item.id.trim());
+      transactions.push({
+        id: item.id.trim(),
+        type: item.type,
+        amount: item.amount,
+        category: item.category,
+        date: item.date,
+        description: item.description.trim()
+      });
+    }
+
+    // 3. Check every budget: the key is a month and the value is an amount
+    const budgets = {};
+    const months = Object.keys(data.budgets);
+    for (let i = 0; i < months.length; i++) {
+      const limit = data.budgets[months[i]];
+      if (!isRealDate(months[i] + "-01") || !isValidAmount(limit)) {
+        return null;
+      }
+      budgets[months[i]] = limit;
+    }
+
+    return { transactions: transactions, budgets: budgets };
   } catch (error) {
-    // JSON.parse throws an error when the text is not JSON
+    // The text is not JSON, or something in it is null
     return null;
   }
-}
-
-function copyCleanData(data) {
-  const cleanTransactions = data.transactions.map(function (transaction) {
-    return {
-      id: transaction.id.trim(),
-      type: transaction.type,
-      amount: transaction.amount,
-      category: transaction.category,
-      date: transaction.date,
-      description: transaction.description.trim()
-    };
-  });
-  const cleanBudgets = {};
-  const months = Object.keys(data.budgets);
-  for (let i = 0; i < months.length; i++) {
-    cleanBudgets[months[i]] = data.budgets[months[i]];
-  }
-  return { transactions: cleanTransactions, budgets: cleanBudgets };
-}
-
-function isPlainObject(value) {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
-function isValidData(data) {
-  if (!isPlainObject(data) || !Array.isArray(data.transactions) || !isPlainObject(data.budgets)) {
-    return false;
-  }
-  for (let i = 0; i < data.transactions.length; i++) {
-    if (!isValidTransaction(data.transactions[i])) {
-      return false;
-    }
-  }
-  if (!hasUniqueIds(data.transactions)) {
-    return false;
-  }
-  const months = Object.keys(data.budgets);
-  for (let i = 0; i < months.length; i++) {
-    const month = months[i];
-    if (!isRealDate(month + "-01") || !isValidAmount(data.budgets[month])) {
-      return false;
-    }
-  }
-  return true;
-}
-
-function isValidTransaction(transaction) {
-  return isPlainObject(transaction)
-    && typeof transaction.id === "string"
-    && transaction.id.trim() !== ""
-    && (transaction.type === "income" || transaction.type === "expense")
-    && isValidAmount(transaction.amount)
-    && getCategories(transaction.type).includes(transaction.category)
-    && isRealDate(transaction.date)
-    && typeof transaction.description === "string"
-    && transaction.description.trim() !== "";
-}
-
-// Edit and delete find a transaction by its id, so two must never share one
-function hasUniqueIds(transactions) {
-  const seen = [];
-  for (let i = 0; i < transactions.length; i++) {
-    const id = transactions[i].id.trim();
-    if (seen.includes(id)) {
-      return false;
-    }
-    seen.push(id);
-  }
-  return true;
-}
-
-function isDigits(text) {
-  if (text.length === 0) {
-    return false;
-  }
-  for (let i = 0; i < text.length; i++) {
-    if (text[i] < "0" || text[i] > "9") {
-      return false;
-    }
-  }
-  return true;
-}
-
-function isValidAmount(amount) {
-  return typeof amount === "number"
-    && !isNaN(amount)
-    && amount !== Infinity
-    && amount > 0
-    && roundMoney(amount) === amount;
-}
-
-// JavaScript turns 2026-02-31 into 3 March, so the parts are compared again
-function isRealDate(text) {
-  if (typeof text !== "string" || text.length !== 10) {
-    return false;
-  }
-  if (text[4] !== "-" || text[7] !== "-") {
-    return false;
-  }
-  const yearText = text.slice(0, 4);
-  const monthText = text.slice(5, 7);
-  const dayText = text.slice(8, 10);
-  if (!isDigits(yearText) || !isDigits(monthText) || !isDigits(dayText)) {
-    return false;
-  }
-  const year = Number(yearText);
-  const month = Number(monthText);
-  const day = Number(dayText);
-  const date = new Date(year, month - 1, day);
-  return date.getFullYear() === year
-    && date.getMonth() === month - 1
-    && date.getDate() === day;
-}
-
-/* ---------- Export and import ---------- */
-
-function exportData() {
-  const file = new Blob([JSON.stringify(appData, null, 2)], { type: "application/json" });
-  const url = URL.createObjectURL(file);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = "budget-" + getToday() + ".json";
-  link.click();
-  setTimeout(function () {
-    URL.revokeObjectURL(url);
-  }, 1000);
-  showToast("Data exported");
-}
-
-function importFile(file) {
-  const reader = new FileReader();
-  reader.addEventListener("load", function () {
-    const newData = parseData(reader.result);
-    if (newData === null) {
-      showImportError("Invalid file");
-      return;
-    }
-    askConfirmation(getImportQuestion(newData), "Replace", function () {
-      appData = newData;
-      saveData();
-      refreshApp();
-      showToast("Data imported");
-    });
-  });
-  reader.addEventListener("error", function () {
-    showImportError("Invalid file");
-  });
-  reader.readAsText(file);
-}
-
-function getImportQuestion(newData) {
-  const question = "Replace " + formatCount(appData.transactions.length, "transaction")
-    + " with " + newData.transactions.length;
-  return haveSameBudgets(appData.budgets, newData.budgets)
-    ? question + "?"
-    : question + ", and all budgets?";
-}
-
-function haveSameBudgets(first, second) {
-  const months = Object.keys(first);
-  if (months.length !== Object.keys(second).length) {
-    return false;
-  }
-  for (let i = 0; i < months.length; i++) {
-    if (first[months[i]] !== second[months[i]]) {
-      return false;
-    }
-  }
-  return true;
-}
-
-function showImportError(message) {
-  document.getElementById("importError").textContent = message;
 }

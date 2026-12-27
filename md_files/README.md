@@ -73,14 +73,16 @@ The app runs entirely in the browser. It is built with plain HTML, CSS and JavaS
 ```
 index.html
 css/style.css
-js/storage.js        save, load, import, export
-js/calc.js           totals, percentages, formatting
+js/storage.js        data, checks, save, load
+js/calc.js           totals, percentages, sorting, formatting
+js/ui.js             shared bars, field errors, dialogs, toast
 js/form.js           add / edit dialog and validation
 js/dashboard.js      monthly overview
 js/transactions.js   transaction list, filters, sorting, search
 js/budget.js         monthly limit and usage
 js/reports.js        annual reports
-js/app.js            start, menu, screen updates
+js/data.js           JSON export and import
+js/app.js            start, menu, currency, month, screen updates
 data/sample.json     demo data
 ```
 
