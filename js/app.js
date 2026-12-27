@@ -18,6 +18,7 @@ function refreshApp() {
   document.querySelectorAll(".month-label").forEach(function (label) {
     label.textContent = formatMonth(selectedMonth);
   });
+  renderCurrencyMenu();
   renderDashboard();
   renderTransactions();
   renderBudget();
@@ -28,7 +29,7 @@ function showPanel(panelId) {
   document.querySelectorAll(".panel").forEach(function (panel) {
     panel.hidden = panel.id !== panelId;
   });
-  document.querySelectorAll("#menu button").forEach(function (button) {
+  document.querySelectorAll("#menu [data-panel]").forEach(function (button) {
     const isCurrent = button.dataset.panel === panelId;
     button.classList.toggle("active", isCurrent);
     if (isCurrent) {
@@ -38,6 +39,7 @@ function showPanel(panelId) {
   // On phones Data and Team are inside More, so More shows that one of them is open
   document.getElementById("moreButton").classList.toggle("active", panelId === "data" || panelId === "team");
   setMoreMenuOpen(false);
+  closeCurrencyMenu();
   closeMonthPicker();
   document.getElementById("topBar").hidden = panelId === "dashboard";
   showImportError("");
@@ -48,6 +50,33 @@ function showPanel(panelId) {
 // Only has an effect on phones. On desktop Data and Team are always visible.
 function setMoreMenuOpen(isOpen) {
   document.getElementById("moreMenu").classList.toggle("open", isOpen);
+  if (!isOpen) {
+    closeCurrencyMenu();
+  }
+}
+
+/* ---------- Currency menu ---------- */
+
+function renderCurrencyMenu() {
+  const symbol = selectedCurrency === "USD" ? "$" : "₺";
+  document.getElementById("currencyButton").textContent = "Currency (" + symbol + ")";
+  document.querySelectorAll("#currencyPopover button").forEach(function (button) {
+    button.classList.toggle("active", button.dataset.currency === selectedCurrency);
+  });
+}
+
+function closeCurrencyMenu() {
+  document.getElementById("currencyPopover").hidden = true;
+}
+
+function setCurrency(currency) {
+  selectedCurrency = currency;
+  saveCurrency();
+  closeCurrencyMenu();
+  setMoreMenuOpen(false);
+  refreshApp();
+  replayNumberAnimation();
+  showToast("Currency: " + currency);
 }
 
 function createElement(tag, className, text) {
@@ -108,6 +137,7 @@ function renderMonthPicker() {
 
 function openModal(modalId, focusTarget) {
   closeMonthPicker();
+  closeCurrencyMenu();
   modalOpener = document.activeElement;
   document.getElementById(modalId).classList.add("open");
   focusTarget.focus();
@@ -159,8 +189,23 @@ document.addEventListener("click", function (event) {
   if (!event.target.closest("#menu")) {
     setMoreMenuOpen(false);
   }
+  if (!event.target.closest("#currencyMenu")) {
+    closeCurrencyMenu();
+  }
   if (!event.target.closest("#monthPicker") && !event.target.closest(".month-trigger")) {
     closeMonthPicker();
+  }
+});
+
+document.getElementById("currencyButton").addEventListener("click", function () {
+  const popover = document.getElementById("currencyPopover");
+  popover.hidden = !popover.hidden;
+});
+
+document.getElementById("currencyPopover").addEventListener("click", function (event) {
+  const button = event.target.closest("[data-currency]");
+  if (button) {
+    setCurrency(button.dataset.currency);
   }
 });
 
@@ -243,6 +288,7 @@ document.addEventListener("keydown", function (event) {
   if (event.key === "Escape") {
     closeModal();
     closeMonthPicker();
+    closeCurrencyMenu();
     setMoreMenuOpen(false);
   }
 });
@@ -273,4 +319,5 @@ document.getElementById("importFile").addEventListener("change", function (event
 /* ---------- Start ---------- */
 
 loadData();
+loadCurrency();
 showPanel("dashboard");

@@ -39,7 +39,14 @@ function updateBudgetBar(bar, budgetStatus) {
 
 function openBudgetForm() {
   const limit = appData.budgets[selectedMonth];
-  budgetInput.value = limit === undefined ? "" : String(limit).replace(".", ",");
+  if (limit === undefined) {
+    budgetInput.value = "";
+  } else {
+    const displayLimit = toDisplayAmount(limit);
+    budgetInput.value = selectedCurrency === "USD"
+      ? String(displayLimit)
+      : String(displayLimit).replace(".", ",");
+  }
   setFieldError("budget", "");
   budgetForm.hidden = false;
   document.getElementById("budgetButtons").hidden = true;
@@ -68,7 +75,7 @@ budgetForm.addEventListener("submit", function (event) {
   if (message !== "") {
     return;
   }
-  appData.budgets[selectedMonth] = parseAmount(budgetInput.value);
+  appData.budgets[selectedMonth] = toStoredAmount(parseAmount(budgetInput.value));
   saveData();
   refreshApp();
   showToast("Budget saved");

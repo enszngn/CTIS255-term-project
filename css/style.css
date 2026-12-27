@@ -86,9 +86,38 @@ h2 {
 }
 
 .more-menu {
+  flex: 1;
   display: flex;
   flex-direction: column;
   gap: 4px;
+}
+
+.currency-menu {
+  position: relative;
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.currency-button {
+  width: 100%;
+}
+
+.currency-popover {
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  left: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 8px;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+  animation: slide-in 0.2s ease-out;
 }
 
 .menu button {
@@ -952,7 +981,8 @@ button.category-row:hover,
     position: absolute;
     right: 8px;
     bottom: 100%;
-    width: 144px;
+    flex: none;
+    width: 160px;
     margin-bottom: 8px;
     padding: 8px;
     border: 1px solid var(--border);
@@ -962,6 +992,20 @@ button.category-row:hover,
     visibility: hidden;
     transform: translateY(8px);
     transition: opacity var(--fast), transform var(--fast), visibility 0s var(--fast);
+  }
+
+  .currency-menu {
+    margin-top: 4px;
+    padding-top: 4px;
+  }
+
+  .currency-popover {
+    position: static;
+    margin-bottom: 4px;
+    padding: 4px;
+    border: none;
+    border-radius: 12px;
+    background: var(--bg);
   }
 
   .more-menu.open {

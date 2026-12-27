@@ -1,6 +1,7 @@
 // storage.js: holds the data, checks it, and saves, loads, exports and imports it
 
 const STORAGE_KEY = "studentBudgetManager";
+const CURRENCY_KEY = "studentBudgetCurrency";
 
 const EXPENSE_CATEGORIES = [
   "Food", "Transportation", "Housing",
@@ -11,6 +12,7 @@ const INCOME_CATEGORIES = ["Scholarship", "Family Support", "Part-time Job", "Ot
 
 // The single data object that every panel reads from
 let appData = { transactions: [], budgets: {} };
+let selectedCurrency = "TRY";
 
 function getCategories(type) {
   return type === "income" ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
@@ -34,6 +36,25 @@ function loadData() {
     }
   } catch (error) {
     // Keep default empty data if localStorage is unavailable
+  }
+}
+
+function saveCurrency() {
+  try {
+    localStorage.setItem(CURRENCY_KEY, selectedCurrency);
+  } catch (error) {
+    // Ignore storage errors if localStorage is blocked or full
+  }
+}
+
+function loadCurrency() {
+  try {
+    const saved = localStorage.getItem(CURRENCY_KEY);
+    if (saved === "TRY" || saved === "USD") {
+      selectedCurrency = saved;
+    }
+  } catch (error) {
+    // Keep default TRY if localStorage is unavailable
   }
 }
 

@@ -15,10 +15,17 @@
       <button type="button" data-panel="transactions">Transactions</button>
       <button type="button" data-panel="budget">Budget</button>
       <button type="button" data-panel="reports">Reports</button>
-      <!-- On phones these two open above the More button -->
+      <!-- On phones these open above the More button -->
       <div id="moreMenu" class="more-menu">
         <button type="button" data-panel="data">Data</button>
         <button type="button" data-panel="team">Team</button>
+        <div id="currencyMenu" class="currency-menu">
+          <div id="currencyPopover" class="currency-popover" hidden>
+            <button type="button" data-currency="TRY">₺ TRY</button>
+            <button type="button" data-currency="USD">$ USD</button>
+          </div>
+          <button type="button" id="currencyButton" class="currency-button">Currency (₺)</button>
+        </div>
       </div>
       <button type="button" id="moreButton" class="phone-only">More</button>
     </nav>

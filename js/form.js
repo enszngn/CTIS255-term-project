@@ -45,7 +45,10 @@ function openEditForm(id) {
   }
   editingId = id;
   formCategory = transaction.category;
-  amountInput.value = String(transaction.amount).replace(".", ",");
+  const displayAmount = toDisplayAmount(transaction.amount);
+  amountInput.value = selectedCurrency === "USD"
+    ? String(displayAmount)
+    : String(displayAmount).replace(".", ",");
   dateInput.value = transaction.date;
   descriptionInput.value = transaction.description;
   openTransactionForm(transaction.type, "Edit transaction");
@@ -112,7 +115,8 @@ function clearFormErrors() {
 }
 
 function getAmountError(text) {
-  return isValidAmount(parseAmount(text)) ? "" : "Enter an amount like 85,50";
+  const example = selectedCurrency === "USD" ? "12.50" : "85,50";
+  return isValidAmount(parseAmount(text)) ? "" : "Enter an amount like " + example;
 }
 
 function validateTransactionForm() {
@@ -138,7 +142,7 @@ function saveTransactionForm() {
   const transaction = {
     id: editingId === null ? createTransactionId() : editingId,
     type: formType,
-    amount: parseAmount(amountInput.value),
+    amount: toStoredAmount(parseAmount(amountInput.value)),
     category: formCategory,
     date: dateInput.value,
     description: descriptionInput.value.trim()

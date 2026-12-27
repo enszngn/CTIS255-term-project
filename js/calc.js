@@ -1,5 +1,7 @@
 // calc.js: all calculations and text formats. Nothing here changes the page or the data.
 
+const USD_RATE = 50;
+
 const MONTH_NAMES = [
   "January", "February", "March", "April", "May", "June",
   "July", "August", "September", "October", "November", "December"
@@ -124,14 +126,26 @@ function shiftMonth(month, step) {
 
 /* ---------- Formats ---------- */
 
-// 1200 gives ₺1.200 and 85.5 gives ₺85,50
+function toDisplayAmount(tryAmount) {
+  return selectedCurrency === "USD" ? roundMoney(tryAmount / USD_RATE) : tryAmount;
+}
+
+function toStoredAmount(inputAmount) {
+  return selectedCurrency === "USD" ? roundMoney(inputAmount * USD_RATE) : inputAmount;
+}
+
+// 1200 gives ₺1.200 (or $24 in USD) and 85.5 gives ₺85,50 (or $1.71 in USD)
 function formatMoney(amount) {
-  const decimals = Math.floor(amount) === amount ? 0 : 2;
-  const text = Math.abs(amount).toLocaleString("tr-TR", {
+  const isUsd = selectedCurrency === "USD";
+  const value = toDisplayAmount(amount);
+  const decimals = Math.floor(value) === value ? 0 : 2;
+  const locale = isUsd ? "en-US" : "tr-TR";
+  const symbol = isUsd ? "$" : "₺";
+  const text = Math.abs(value).toLocaleString(locale, {
     minimumFractionDigits: decimals,
     maximumFractionDigits: decimals
   });
-  return (amount < 0 ? "−₺" : "₺") + text;
+  return (value < 0 ? "−" : "") + symbol + text;
 }
 
 function formatSignedAmount(transaction) {
