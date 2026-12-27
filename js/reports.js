@@ -39,9 +39,6 @@ function createChartColumn(item, tallest, isHighest) {
   column.type = "button";
   column.dataset.month = item.month;
   column.classList.toggle("highest", isHighest);
-  column.setAttribute("aria-label", formatMonth(item.month)
-    + ", income " + formatMoney(item.totals.income)
-    + ", expenses " + formatMoney(item.totals.expenses));
 
   const bars = createElement("span", "chart-bars");
   bars.append(createChartBar("income-bar", item.totals.income, tallest));
@@ -72,7 +69,6 @@ function renderReportTable(report) {
     const monthButton = createElement("button", "button text-button", getShortMonthName(item.month));
     monthButton.type = "button";
     monthButton.dataset.month = item.month;
-    monthButton.setAttribute("aria-label", formatMonth(item.month));
     const monthCell = createElement("td", "");
     monthCell.append(monthButton);
     rows.append(createReportRow(monthCell, item.totals));

@@ -165,7 +165,6 @@ function createRowButton(action, text, transaction) {
   const button = createElement("button", "button text-button", text);
   button.type = "button";
   button.dataset.action = action;
-  button.setAttribute("aria-label", text + " " + transaction.description);
   return button;
 }
 
@@ -214,7 +213,6 @@ document.getElementById("clearFilters").addEventListener("click", function () {
 });
 
 // Only visible on phones
-document.getElementById("filterToggle").addEventListener("click", function (event) {
-  const isOpen = document.getElementById("filters").classList.toggle("open");
-  event.target.setAttribute("aria-expanded", isOpen);
+document.getElementById("filterToggle").addEventListener("click", function () {
+  document.getElementById("filters").classList.toggle("open");
 });

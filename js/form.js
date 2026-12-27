@@ -69,7 +69,6 @@ function setFormType(type) {
   document.querySelectorAll("#typeButtons button").forEach(function (button) {
     const isSelected = button.dataset.type === type;
     button.classList.toggle("selected", isSelected);
-    button.setAttribute("aria-pressed", isSelected);
   });
   renderCategoryButtons();
 }
@@ -84,7 +83,6 @@ function renderCategoryButtons() {
     button.type = "button";
     button.dataset.category = category;
     button.classList.toggle("selected", isSelected);
-    button.setAttribute("aria-pressed", isSelected);
     container.append(button);
   });
 }
@@ -94,7 +92,6 @@ function selectFormCategory(category) {
   document.querySelectorAll("#categoryButtons button").forEach(function (button) {
     const isSelected = button.dataset.category === category;
     button.classList.toggle("selected", isSelected);
-    button.setAttribute("aria-pressed", isSelected);
   });
   setFieldError("category", "");
 }

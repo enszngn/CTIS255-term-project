@@ -32,10 +32,7 @@ function showPanel(panelId) {
     const isCurrent = button.dataset.panel === panelId;
     button.classList.toggle("active", isCurrent);
     if (isCurrent) {
-      button.setAttribute("aria-current", "page");
       document.getElementById("panelTitle").textContent = button.textContent;
-    } else {
-      button.removeAttribute("aria-current");
     }
   });
   // On phones Data and Team are inside More, so More shows that one of them is open
@@ -51,7 +48,6 @@ function showPanel(panelId) {
 // Only has an effect on phones. On desktop Data and Team are always visible.
 function setMoreMenuOpen(isOpen) {
   document.getElementById("moreMenu").classList.toggle("open", isOpen);
-  document.getElementById("moreButton").setAttribute("aria-expanded", isOpen);
 }
 
 function createElement(tag, className, text) {
@@ -80,7 +76,6 @@ function openMonthPicker(trigger) {
   closeMonthPicker();
   pickerYear = Number(selectedMonth.slice(0, 4));
   activeMonthTrigger = trigger;
-  trigger.setAttribute("aria-expanded", "true");
   trigger.parentElement.append(picker);
   renderMonthPicker();
   picker.hidden = false;
@@ -90,7 +85,6 @@ function closeMonthPicker() {
   const picker = document.getElementById("monthPicker");
   picker.hidden = true;
   if (activeMonthTrigger !== null) {
-    activeMonthTrigger.setAttribute("aria-expanded", "false");
     activeMonthTrigger = null;
   }
 }

@@ -10,7 +10,7 @@
 
   <div id="app" class="app">
 
-    <nav id="menu" class="menu" aria-label="Menu">
+    <nav id="menu" class="menu">
       <button type="button" data-panel="dashboard">Dashboard</button>
       <button type="button" data-panel="transactions">Transactions</button>
       <button type="button" data-panel="budget">Budget</button>
@@ -20,7 +20,7 @@
         <button type="button" data-panel="data">Data</button>
         <button type="button" data-panel="team">Team</button>
       </div>
-      <button type="button" id="moreButton" class="phone-only" aria-expanded="false" aria-controls="moreMenu">More</button>
+      <button type="button" id="moreButton" class="phone-only">More</button>
     </nav>
 
     <main class="content">
@@ -31,12 +31,12 @@
         <button type="button" class="button primary desktop-only" data-add="expense">+ Expense</button>
       </header>
 
-      <section id="dashboard" class="panel" aria-label="Dashboard">
+      <section id="dashboard" class="panel">
         <div class="balance">
           <div class="selector">
-            <button type="button" data-month-step="-1" aria-label="Previous month">‹</button>
-            <button type="button" class="month-label month-trigger" aria-expanded="false" aria-controls="monthPicker"></button>
-            <button type="button" data-month-step="1" aria-label="Next month">›</button>
+            <button type="button" data-month-step="-1">‹</button>
+            <button type="button" class="month-label month-trigger"></button>
+            <button type="button" data-month-step="1">›</button>
           </div>
           <p>Net balance</p>
           <p id="balanceNet" class="main-number"></p>
@@ -70,13 +70,13 @@
         </div>
       </section>
 
-      <section id="transactions" class="panel" aria-label="Transactions" hidden>
+      <section id="transactions" class="panel" hidden>
         <div class="search-row">
           <div class="field">
             <label for="searchInput">Search</label>
             <input type="search" id="searchInput" autocomplete="off">
           </div>
-          <button type="button" id="filterToggle" class="button secondary phone-only" aria-expanded="false" aria-controls="filters">Filter</button>
+          <button type="button" id="filterToggle" class="button secondary phone-only">Filter</button>
         </div>
         <div id="filters" class="filters">
           <div class="field">
@@ -105,7 +105,7 @@
             </select>
           </div>
         </div>
-        <p id="resultCount" class="muted" role="status"></p>
+        <p id="resultCount" class="muted"></p>
         <div id="transactionCard" class="card table-card">
           <table class="transaction-table">
             <thead>
@@ -126,11 +126,11 @@
         </div>
       </section>
 
-      <section id="budget" class="panel" aria-label="Budget" hidden>
+      <section id="budget" class="panel" hidden>
         <div class="selector">
-          <button type="button" data-month-step="-1" aria-label="Previous month">‹</button>
-          <button type="button" class="month-label month-trigger" aria-expanded="false" aria-controls="monthPicker"></button>
-          <button type="button" data-month-step="1" aria-label="Next month">›</button>
+          <button type="button" data-month-step="-1">‹</button>
+          <button type="button" class="month-label month-trigger"></button>
+          <button type="button" data-month-step="1">›</button>
         </div>
         <div class="card">
           <p id="budgetText" class="main-number"></p>
@@ -159,7 +159,7 @@
           <form id="budgetForm" class="fade-in" novalidate hidden>
             <div class="field">
               <label for="budgetInput">Limit</label>
-              <input type="text" id="budgetInput" inputmode="decimal" maxlength="12" autocomplete="off" aria-describedby="budgetError">
+              <input type="text" id="budgetInput" inputmode="decimal" maxlength="12" autocomplete="off">
               <p id="budgetError" class="error"></p>
             </div>
             <div class="button-row">
@@ -170,11 +170,11 @@
         </div>
       </section>
 
-      <section id="reports" class="panel" aria-label="Reports" hidden>
+      <section id="reports" class="panel" hidden>
         <div class="selector">
-          <button type="button" data-year-step="-1" aria-label="Previous year">‹</button>
+          <button type="button" data-year-step="-1">‹</button>
           <span id="yearLabel"></span>
-          <button type="button" data-year-step="1" aria-label="Next year">›</button>
+          <button type="button" data-year-step="1">›</button>
         </div>
         <div class="card">
           <p class="muted">Net balance</p>
@@ -218,7 +218,7 @@
         </div>
       </section>
 
-      <section id="data" class="panel" aria-label="Data" hidden>
+      <section id="data" class="panel" hidden>
         <div class="card">
           <div class="button-row">
             <button type="button" id="exportButton" class="button primary">Export</button>
@@ -226,11 +226,11 @@
           </div>
           <label for="importFile" class="visually-hidden">Import file</label>
           <input type="file" id="importFile" accept=".json,application/json" hidden>
-          <p id="importError" class="error" role="alert"></p>
+          <p id="importError" class="error"></p>
         </div>
       </section>
 
-      <section id="team" class="panel" aria-label="Team" hidden>
+      <section id="team" class="panel" hidden>
         <ul class="card team-list">
           <li>Enes Zengin</li>
           <li>Denizalp Sağlık</li>
@@ -246,9 +246,9 @@
   <!-- Shared month picker popover for Dashboard and Budget -->
   <div id="monthPicker" class="month-picker" hidden>
     <div class="month-picker-header">
-      <button type="button" data-picker-year-step="-1" aria-label="Previous year">‹</button>
+      <button type="button" data-picker-year-step="-1">‹</button>
       <span id="pickerYearLabel"></span>
-      <button type="button" data-picker-year-step="1" aria-label="Next year">›</button>
+      <button type="button" data-picker-year-step="1">›</button>
     </div>
     <div id="pickerMonths" class="month-picker-grid"></div>
     <div class="month-picker-footer">
@@ -257,7 +257,7 @@
   </div>
 
   <!-- Add / edit dialog -->
-  <div id="formModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="formTitle">
+  <div id="formModal" class="modal">
     <form id="transactionForm" class="modal-box" novalidate>
       <h2 id="formTitle"></h2>
       <div id="typeButtons" class="choice-grid type-grid">
@@ -266,22 +266,22 @@
       </div>
       <div class="field">
         <label for="amountInput">Amount</label>
-        <input type="text" id="amountInput" inputmode="decimal" maxlength="12" autocomplete="off" aria-describedby="amountError">
+        <input type="text" id="amountInput" inputmode="decimal" maxlength="12" autocomplete="off">
         <p id="amountError" class="error"></p>
       </div>
       <div class="field">
         <span id="categoryLabel" class="label">Category</span>
-        <div id="categoryButtons" class="choice-grid" role="group" aria-labelledby="categoryLabel" aria-describedby="categoryError"></div>
+        <div id="categoryButtons" class="choice-grid"></div>
         <p id="categoryError" class="error"></p>
       </div>
       <div class="field">
         <label for="dateInput">Date</label>
-        <input type="date" id="dateInput" max="9999-12-31" aria-describedby="dateError">
+        <input type="date" id="dateInput" max="9999-12-31">
         <p id="dateError" class="error"></p>
       </div>
       <div class="field">
         <label for="descriptionInput">Description</label>
-        <input type="text" id="descriptionInput" maxlength="100" autocomplete="off" aria-describedby="descriptionError">
+        <input type="text" id="descriptionInput" maxlength="100" autocomplete="off">
         <p id="descriptionError" class="error"></p>
       </div>
       <div class="button-row">
@@ -292,7 +292,7 @@
   </div>
 
   <!-- Delete / import confirmation -->
-  <div id="confirmModal" class="modal" role="alertdialog" aria-modal="true" aria-labelledby="confirmMessage">
+  <div id="confirmModal" class="modal">
     <div class="modal-box">
       <p id="confirmMessage"></p>
       <div class="button-row">
@@ -302,7 +302,7 @@
     </div>
   </div>
 
-  <div id="toast" class="toast" role="status"></div>
+  <div id="toast" class="toast"></div>
 
   <script src="js/storage.js"></script>
   <script src="js/calc.js"></script>
