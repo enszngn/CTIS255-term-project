@@ -42,10 +42,17 @@ function getFilterCategories() {
   if (filterType.value !== "all") {
     return getCategories(filterType.value);
   }
-  // "Other" is in both lists, so the income one is left out
-  return EXPENSE_CATEGORIES.concat(INCOME_CATEGORIES.filter(function (category) {
-    return !EXPENSE_CATEGORIES.includes(category);
-  }));
+  // "Other" is in both lists, so it is only added once
+  const categories = [];
+  EXPENSE_CATEGORIES.forEach(function (category) {
+    categories.push(category);
+  });
+  INCOME_CATEGORIES.forEach(function (category) {
+    if (!categories.includes(category)) {
+      categories.push(category);
+    }
+  });
+  return categories;
 }
 
 // Every month with a transaction plus the Dashboard month, newest first
@@ -57,15 +64,28 @@ function getFilterMonths() {
       months.push(month);
     }
   });
-  return months.sort().reverse();
+  return months.sort(function (a, b) {
+    if (a === b) {
+      return 0;
+    }
+    return a < b ? 1 : -1;
+  });
+}
+
+function createOption(text, value) {
+  const option = document.createElement("option");
+  option.value = value;
+  option.textContent = text;
+  return option;
 }
 
 // Keeps the current choice if it is still in the list
 function fillSelect(select, allText, values, getText) {
   const current = select.value;
-  select.replaceChildren(new Option(allText, "all"));
+  select.textContent = "";
+  select.append(createOption(allText, "all"));
   values.forEach(function (value) {
-    select.appendChild(new Option(getText(value), value));
+    select.append(createOption(getText(value), value));
   });
   select.value = values.includes(current) ? current : "all";
 }
@@ -77,7 +97,7 @@ function getVisibleTransactions() {
   const found = appData.transactions.filter(function (transaction) {
     return (filterType.value === "all" || transaction.type === filterType.value)
       && (filterCategory.value === "all" || transaction.category === filterCategory.value)
-      && (filterMonth.value === "all" || transaction.date.startsWith(filterMonth.value))
+      && (filterMonth.value === "all" || transaction.date.slice(0, 7) === filterMonth.value)
       && normalizeText(transaction.description).includes(searchText);
   });
   return sortTransactions(found, sortOrder.value);
@@ -85,10 +105,15 @@ function getVisibleTransactions() {
 
 // order is "date-desc", "date-asc", "amount-desc" or "amount-asc"
 function sortTransactions(transactions, order) {
-  const field = order.split("-")[0];
-  const direction = order.endsWith("asc") ? 1 : -1;
-  // Reversed first, so on the same date the last added one comes first
-  return transactions.slice().reverse().sort(function (a, b) {
+  const parts = order.split("-");
+  const field = parts[0];
+  const direction = parts[1] === "asc" ? 1 : -1;
+  // Copied in reverse, so on the same date the last added one comes first
+  const copy = [];
+  for (let i = transactions.length - 1; i >= 0; i--) {
+    copy.push(transactions[i]);
+  }
+  return copy.sort(function (a, b) {
     if (a[field] === b[field]) {
       return 0;
     }
@@ -100,14 +125,18 @@ function sortTransactions(transactions, order) {
 
 function renderTransactions() {
   renderFilterOptions();
+  renderTransactionList();
+}
+
+function renderTransactionList() {
   const visible = getVisibleTransactions();
   const rows = document.getElementById("transactionRows");
   const hasData = appData.transactions.length > 0;
   const isEmpty = visible.length === 0;
 
-  rows.replaceChildren();
+  rows.textContent = "";
   visible.forEach(function (transaction) {
-    rows.appendChild(createTransactionRow(transaction));
+    rows.append(createTransactionRow(transaction));
   });
 
   document.getElementById("resultCount").textContent = formatCount(visible.length, "result");
@@ -120,15 +149,15 @@ function renderTransactions() {
 function createTransactionRow(transaction) {
   const row = createElement("tr", "");
   row.dataset.id = transaction.id;
-  row.appendChild(createElement("td", "cell-date muted", formatDate(transaction.date)));
-  row.appendChild(createElement("td", "cell-description", transaction.description));
-  row.appendChild(createElement("td", "cell-category muted", transaction.category));
-  row.appendChild(createElement("td", "cell-amount number amount " + transaction.type, formatSignedAmount(transaction)));
+  row.append(createElement("td", "cell-date muted", formatDate(transaction.date)));
+  row.append(createElement("td", "cell-description", transaction.description));
+  row.append(createElement("td", "cell-category muted", transaction.category));
+  row.append(createElement("td", "cell-amount number amount " + transaction.type, formatSignedAmount(transaction)));
 
   const actions = createElement("td", "cell-actions");
-  actions.appendChild(createRowButton("edit", "Edit", transaction));
-  actions.appendChild(createRowButton("delete", "Delete", transaction));
-  row.appendChild(actions);
+  actions.append(createRowButton("edit", "Edit", transaction));
+  actions.append(createRowButton("delete", "Delete", transaction));
+  row.append(actions);
   return row;
 }
 
@@ -148,7 +177,10 @@ function deleteTransaction(row) {
   });
   saveData();
   showToast("Transaction deleted");
-  // The data is already saved. The screen waits until the row has faded out.
+  // The data is already saved. Disable row buttons while the row fades out.
+  row.querySelectorAll("button").forEach(function (button) {
+    button.disabled = true;
+  });
   row.classList.add("leaving");
   setTimeout(refreshApp, ROW_LEAVE_TIME);
 }
@@ -161,6 +193,9 @@ document.getElementById("transactionRows").addEventListener("click", function (e
     return;
   }
   const row = button.closest("tr");
+  if (!row || row.classList.contains("leaving")) {
+    return;
+  }
   if (button.dataset.action === "edit") {
     openEditForm(row.dataset.id);
   } else {
@@ -170,7 +205,7 @@ document.getElementById("transactionRows").addEventListener("click", function (e
   }
 });
 
-searchInput.addEventListener("input", renderTransactions);
+searchInput.addEventListener("input", renderTransactionList);
 document.getElementById("filters").addEventListener("change", renderTransactions);
 
 document.getElementById("clearFilters").addEventListener("click", function () {

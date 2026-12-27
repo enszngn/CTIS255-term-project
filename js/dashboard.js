@@ -39,9 +39,9 @@ function renderBalanceBudget(spent) {
 
 // On the Dashboard each row is a button. In Reports it is only text.
 function renderCategoryBars(container, categories, isClickable) {
-  container.replaceChildren();
+  container.textContent = "";
   if (categories.length === 0) {
-    container.appendChild(createElement("p", "muted", "No expenses"));
+    container.append(createElement("p", "muted", "No expenses"));
     return;
   }
   categories.forEach(function (category) {
@@ -54,13 +54,13 @@ function renderCategoryBars(container, categories, isClickable) {
     const fill = createElement("span", "bar-fill grow-right");
     fill.style.width = category.percent + "%";
     const track = createElement("span", "bar-track");
-    track.appendChild(fill);
+    track.append(fill);
 
-    row.appendChild(createElement("span", "category-name", category.name));
-    row.appendChild(createElement("span", "category-amount", formatMoney(category.total)));
-    row.appendChild(createElement("span", "category-percent", Math.round(category.percent) + "%"));
-    row.appendChild(track);
-    container.appendChild(row);
+    row.append(createElement("span", "category-name", category.name));
+    row.append(createElement("span", "category-amount", formatMoney(category.total)));
+    row.append(createElement("span", "category-percent", Math.round(category.percent) + "%"));
+    row.append(track);
+    container.append(row);
   });
 }
 
@@ -70,20 +70,20 @@ function renderRecent(transactions) {
   const container = document.getElementById("recentList");
   const recent = sortTransactions(transactions, "date-desc").slice(0, RECENT_COUNT);
 
-  container.replaceChildren();
+  container.textContent = "";
   document.getElementById("viewAll").hidden = recent.length === 0;
   if (recent.length === 0) {
-    container.appendChild(createElement("p", "muted", "No transactions"));
+    container.append(createElement("p", "muted", "No transactions"));
     return;
   }
   recent.forEach(function (transaction) {
     const row = createElement("button", "recent-row fade-in");
     row.type = "button";
     row.dataset.id = transaction.id;
-    row.appendChild(createElement("span", "recent-description", transaction.description));
-    row.appendChild(createElement("span", "amount " + transaction.type, formatSignedAmount(transaction)));
-    row.appendChild(createElement("span", "recent-date muted", formatDate(transaction.date)));
-    container.appendChild(row);
+    row.append(createElement("span", "recent-description", transaction.description));
+    row.append(createElement("span", "amount " + transaction.type, formatSignedAmount(transaction)));
+    row.append(createElement("span", "recent-date muted", formatDate(transaction.date)));
+    container.append(row);
   });
 }
 

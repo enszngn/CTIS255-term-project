@@ -19,27 +19,54 @@ function getCategories(type) {
 /* ---------- Save and load ---------- */
 
 function saveData() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+  } catch (error) {
+    // Ignore storage errors if localStorage is blocked or full
+  }
 }
 
 function loadData() {
-  const savedData = parseData(localStorage.getItem(STORAGE_KEY));
-  if (savedData !== null) {
-    appData = savedData;
+  try {
+    const savedData = parseData(localStorage.getItem(STORAGE_KEY));
+    if (savedData !== null) {
+      appData = savedData;
+    }
+  } catch (error) {
+    // Keep default empty data if localStorage is unavailable
   }
 }
 
 /* ---------- Validation ---------- */
 
-// Returns the data object, or null if the text is not valid data
+// Returns a clean data object, or null if the text is not valid data
 function parseData(text) {
   try {
     const data = JSON.parse(text);
-    return isValidData(data) ? data : null;
+    return isValidData(data) ? copyCleanData(data) : null;
   } catch (error) {
     // JSON.parse throws an error when the text is not JSON
     return null;
   }
+}
+
+function copyCleanData(data) {
+  const cleanTransactions = data.transactions.map(function (transaction) {
+    return {
+      id: transaction.id.trim(),
+      type: transaction.type,
+      amount: transaction.amount,
+      category: transaction.category,
+      date: transaction.date,
+      description: transaction.description.trim()
+    };
+  });
+  const cleanBudgets = {};
+  const months = Object.keys(data.budgets);
+  for (let i = 0; i < months.length; i++) {
+    cleanBudgets[months[i]] = data.budgets[months[i]];
+  }
+  return { transactions: cleanTransactions, budgets: cleanBudgets };
 }
 
 function isPlainObject(value) {
@@ -47,20 +74,31 @@ function isPlainObject(value) {
 }
 
 function isValidData(data) {
-  return isPlainObject(data)
-    && Array.isArray(data.transactions)
-    && data.transactions.every(isValidTransaction)
-    && hasUniqueIds(data.transactions)
-    && isPlainObject(data.budgets)
-    && Object.keys(data.budgets).every(function (month) {
-      return isRealDate(month + "-01") && isValidAmount(data.budgets[month]);
-    });
+  if (!isPlainObject(data) || !Array.isArray(data.transactions) || !isPlainObject(data.budgets)) {
+    return false;
+  }
+  for (let i = 0; i < data.transactions.length; i++) {
+    if (!isValidTransaction(data.transactions[i])) {
+      return false;
+    }
+  }
+  if (!hasUniqueIds(data.transactions)) {
+    return false;
+  }
+  const months = Object.keys(data.budgets);
+  for (let i = 0; i < months.length; i++) {
+    const month = months[i];
+    if (!isRealDate(month + "-01") || !isValidAmount(data.budgets[month])) {
+      return false;
+    }
+  }
+  return true;
 }
 
 function isValidTransaction(transaction) {
   return isPlainObject(transaction)
     && typeof transaction.id === "string"
-    && transaction.id !== ""
+    && transaction.id.trim() !== ""
     && (transaction.type === "income" || transaction.type === "expense")
     && isValidAmount(transaction.amount)
     && getCategories(transaction.type).includes(transaction.category)
@@ -71,38 +109,72 @@ function isValidTransaction(transaction) {
 
 // Edit and delete find a transaction by its id, so two must never share one
 function hasUniqueIds(transactions) {
-  const ids = transactions.map(function (transaction) {
-    return transaction.id;
-  });
-  return ids.every(function (id, index) {
-    return ids.indexOf(id) === index;
-  });
+  const seen = [];
+  for (let i = 0; i < transactions.length; i++) {
+    const id = transactions[i].id.trim();
+    if (seen.includes(id)) {
+      return false;
+    }
+    seen.push(id);
+  }
+  return true;
+}
+
+function isDigits(text) {
+  if (text.length === 0) {
+    return false;
+  }
+  for (let i = 0; i < text.length; i++) {
+    if (text[i] < "0" || text[i] > "9") {
+      return false;
+    }
+  }
+  return true;
 }
 
 function isValidAmount(amount) {
-  return Number.isFinite(amount) && amount > 0 && roundMoney(amount) === amount;
+  return typeof amount === "number"
+    && !isNaN(amount)
+    && amount !== Infinity
+    && amount > 0
+    && roundMoney(amount) === amount;
 }
 
 // JavaScript turns 2026-02-31 into 3 March, so the parts are compared again
 function isRealDate(text) {
-  if (typeof text !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(text)) {
+  if (typeof text !== "string" || text.length !== 10) {
     return false;
   }
-  const parts = text.split("-").map(Number);
-  const date = new Date(parts[0], parts[1] - 1, parts[2]);
-  return date.getFullYear() === parts[0]
-    && date.getMonth() === parts[1] - 1
-    && date.getDate() === parts[2];
+  if (text[4] !== "-" || text[7] !== "-") {
+    return false;
+  }
+  const yearText = text.slice(0, 4);
+  const monthText = text.slice(5, 7);
+  const dayText = text.slice(8, 10);
+  if (!isDigits(yearText) || !isDigits(monthText) || !isDigits(dayText)) {
+    return false;
+  }
+  const year = Number(yearText);
+  const month = Number(monthText);
+  const day = Number(dayText);
+  const date = new Date(year, month - 1, day);
+  return date.getFullYear() === year
+    && date.getMonth() === month - 1
+    && date.getDate() === day;
 }
 
 /* ---------- Export and import ---------- */
 
 function exportData() {
   const file = new Blob([JSON.stringify(appData, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(file);
   const link = document.createElement("a");
-  link.href = URL.createObjectURL(file);
+  link.href = url;
   link.download = "budget-" + getToday() + ".json";
   link.click();
+  setTimeout(function () {
+    URL.revokeObjectURL(url);
+  }, 1000);
   showToast("Data exported");
 }
 
@@ -137,10 +209,15 @@ function getImportQuestion(newData) {
 
 function haveSameBudgets(first, second) {
   const months = Object.keys(first);
-  return months.length === Object.keys(second).length
-    && months.every(function (month) {
-      return first[month] === second[month];
-    });
+  if (months.length !== Object.keys(second).length) {
+    return false;
+  }
+  for (let i = 0; i < months.length; i++) {
+    if (first[months[i]] !== second[months[i]]) {
+      return false;
+    }
+  }
+  return true;
 }
 
 function showImportError(message) {

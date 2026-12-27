@@ -57,6 +57,10 @@ document.getElementById("setBudget").addEventListener("click", openBudgetForm);
 document.getElementById("editBudget").addEventListener("click", openBudgetForm);
 document.getElementById("cancelBudget").addEventListener("click", closeBudgetForm);
 
+budgetInput.addEventListener("input", function () {
+  setFieldError("budget", "");
+});
+
 budgetForm.addEventListener("submit", function (event) {
   event.preventDefault();
   const message = getAmountError(budgetInput.value);

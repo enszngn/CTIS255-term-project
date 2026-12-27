@@ -35,7 +35,7 @@
         <div class="balance">
           <div class="selector">
             <button type="button" data-month-step="-1" aria-label="Previous month">‹</button>
-            <span class="month-label"></span>
+            <button type="button" class="month-label month-trigger" aria-expanded="false" aria-controls="monthPicker"></button>
             <button type="button" data-month-step="1" aria-label="Next month">›</button>
           </div>
           <p>Net balance</p>
@@ -129,7 +129,7 @@
       <section id="budget" class="panel" aria-label="Budget" hidden>
         <div class="selector">
           <button type="button" data-month-step="-1" aria-label="Previous month">‹</button>
-          <span class="month-label"></span>
+          <button type="button" class="month-label month-trigger" aria-expanded="false" aria-controls="monthPicker"></button>
           <button type="button" data-month-step="1" aria-label="Next month">›</button>
         </div>
         <div class="card">
@@ -137,20 +137,20 @@
           <div id="budgetBar" class="bar-track">
             <div class="bar-fill"></div>
           </div>
-          <dl class="figures">
+          <div class="figures">
             <div id="budgetLimitFigure">
-              <dt>Limit</dt>
-              <dd id="budgetLimit"></dd>
+              <p class="muted">Limit</p>
+              <p id="budgetLimit"></p>
             </div>
             <div>
-              <dt>Spent</dt>
-              <dd id="budgetSpent"></dd>
+              <p class="muted">Spent</p>
+              <p id="budgetSpent"></p>
             </div>
             <div id="budgetRemainingFigure">
-              <dt>Remaining</dt>
-              <dd id="budgetRemaining"></dd>
+              <p class="muted">Remaining</p>
+              <p id="budgetRemaining"></p>
             </div>
-          </dl>
+          </div>
           <div id="budgetButtons" class="button-row">
             <button type="button" id="setBudget" class="button primary">Set a budget</button>
             <button type="button" id="editBudget" class="button secondary">Edit</button>
@@ -224,7 +224,8 @@
             <button type="button" id="exportButton" class="button primary">Export</button>
             <button type="button" id="importButton" class="button secondary">Import</button>
           </div>
-          <input type="file" id="importFile" accept=".json,application/json" aria-label="Import file" hidden>
+          <label for="importFile" class="visually-hidden">Import file</label>
+          <input type="file" id="importFile" accept=".json,application/json" hidden>
           <p id="importError" class="error" role="alert"></p>
         </div>
       </section>
@@ -240,6 +241,19 @@
     </main>
 
     <button type="button" class="button primary phone-only floating-add" data-add="expense">+ Expense</button>
+  </div>
+
+  <!-- Shared month picker popover for Dashboard and Budget -->
+  <div id="monthPicker" class="month-picker" hidden>
+    <div class="month-picker-header">
+      <button type="button" data-picker-year-step="-1" aria-label="Previous year">‹</button>
+      <span id="pickerYearLabel"></span>
+      <button type="button" data-picker-year-step="1" aria-label="Next year">›</button>
+    </div>
+    <div id="pickerMonths" class="month-picker-grid"></div>
+    <div class="month-picker-footer">
+      <button type="button" id="pickerThisMonth" class="button text-button">This month</button>
+    </div>
   </div>
 
   <!-- Add / edit dialog -->

@@ -4,6 +4,8 @@ const TOAST_TIME = 2500;
 
 let selectedMonth = getToday().slice(0, 7);
 let selectedYear = getToday().slice(0, 4);
+let pickerYear = Number(selectedMonth.slice(0, 4));
+let activeMonthTrigger = null;
 let toastTimer = null;
 let confirmAction = null;
 // The button that opened the dialog gets the focus back when it closes
@@ -27,7 +29,9 @@ function showPanel(panelId) {
     panel.hidden = panel.id !== panelId;
   });
   document.querySelectorAll("#menu button").forEach(function (button) {
-    if (button.dataset.panel === panelId) {
+    const isCurrent = button.dataset.panel === panelId;
+    button.classList.toggle("active", isCurrent);
+    if (isCurrent) {
       button.setAttribute("aria-current", "page");
       document.getElementById("panelTitle").textContent = button.textContent;
     } else {
@@ -37,6 +41,7 @@ function showPanel(panelId) {
   // On phones Data and Team are inside More, so More shows that one of them is open
   document.getElementById("moreButton").classList.toggle("active", panelId === "data" || panelId === "team");
   setMoreMenuOpen(false);
+  closeMonthPicker();
   document.getElementById("topBar").hidden = panelId === "dashboard";
   showImportError("");
   window.scrollTo(0, 0);
@@ -68,13 +73,49 @@ function replayNumberAnimation() {
   });
 }
 
+/* ---------- Month picker ---------- */
+
+function openMonthPicker(trigger) {
+  const picker = document.getElementById("monthPicker");
+  closeMonthPicker();
+  pickerYear = Number(selectedMonth.slice(0, 4));
+  activeMonthTrigger = trigger;
+  trigger.setAttribute("aria-expanded", "true");
+  trigger.parentElement.append(picker);
+  renderMonthPicker();
+  picker.hidden = false;
+}
+
+function closeMonthPicker() {
+  const picker = document.getElementById("monthPicker");
+  picker.hidden = true;
+  if (activeMonthTrigger !== null) {
+    activeMonthTrigger.setAttribute("aria-expanded", "false");
+    activeMonthTrigger = null;
+  }
+}
+
+function renderMonthPicker() {
+  document.getElementById("pickerYearLabel").textContent = pickerYear;
+  const container = document.getElementById("pickerMonths");
+  container.textContent = "";
+  for (let i = 0; i < MONTH_NAMES.length; i++) {
+    const monthNumber = padTwo(i + 1);
+    const fullMonth = pickerYear + "-" + monthNumber;
+    const button = createElement("button", "month-picker-option", MONTH_NAMES[i].slice(0, 3));
+    button.type = "button";
+    button.dataset.pickerMonth = monthNumber;
+    button.classList.toggle("selected", fullMonth === selectedMonth);
+    container.append(button);
+  }
+}
+
 /* ---------- Dialogs ---------- */
 
 function openModal(modalId, focusTarget) {
+  closeMonthPicker();
   modalOpener = document.activeElement;
   document.getElementById(modalId).classList.add("open");
-  // inert keeps the keyboard and mouse away from the page behind the dialog
-  document.getElementById("app").inert = true;
   focusTarget.focus();
 }
 
@@ -84,8 +125,9 @@ function closeModal() {
     return;
   }
   modal.classList.remove("open");
-  document.getElementById("app").inert = false;
-  modalOpener.focus();
+  if (modalOpener && !modalOpener.disabled && document.body.contains(modalOpener)) {
+    modalOpener.focus();
+  }
 }
 
 function isModalOpen(modalId) {
@@ -118,10 +160,41 @@ document.getElementById("moreButton").addEventListener("click", function () {
   setMoreMenuOpen(!isOpen);
 });
 
-// A click anywhere outside the menu closes More
+// A click outside the menu or month picker closes them
 document.addEventListener("click", function (event) {
   if (!event.target.closest("#menu")) {
     setMoreMenuOpen(false);
+  }
+  if (!event.target.closest("#monthPicker") && !event.target.closest(".month-trigger")) {
+    closeMonthPicker();
+  }
+});
+
+document.getElementById("monthPicker").addEventListener("click", function (event) {
+  const button = event.target.closest("button");
+  if (!button) {
+    return;
+  }
+  if (button.dataset.pickerYearStep) {
+    const nextYear = pickerYear + Number(button.dataset.pickerYearStep);
+    if (nextYear >= 1000 && nextYear <= 9999) {
+      pickerYear = nextYear;
+      renderMonthPicker();
+    }
+    return;
+  }
+  if (button.dataset.pickerMonth) {
+    selectedMonth = pickerYear + "-" + button.dataset.pickerMonth;
+    closeMonthPicker();
+    refreshApp();
+    replayNumberAnimation();
+    return;
+  }
+  if (button.id === "pickerThisMonth") {
+    selectedMonth = getToday().slice(0, 7);
+    closeMonthPicker();
+    refreshApp();
+    replayNumberAnimation();
   }
 });
 
@@ -145,15 +218,26 @@ document.getElementById("app").addEventListener("click", function (event) {
   if (button.dataset.add) {
     openAddForm(button.dataset.add);
   }
+  if (button.classList.contains("month-trigger")) {
+    if (activeMonthTrigger === button) {
+      closeMonthPicker();
+    } else {
+      openMonthPicker(button);
+    }
+  }
   if (button.dataset.monthStep) {
+    closeMonthPicker();
     selectedMonth = shiftMonth(selectedMonth, Number(button.dataset.monthStep));
     refreshApp();
     replayNumberAnimation();
   }
   if (button.dataset.yearStep) {
-    selectedYear = String(Number(selectedYear) + Number(button.dataset.yearStep));
-    refreshApp();
-    replayNumberAnimation();
+    const nextYear = Number(selectedYear) + Number(button.dataset.yearStep);
+    if (nextYear >= 1000 && nextYear <= 9999) {
+      selectedYear = String(nextYear);
+      refreshApp();
+      replayNumberAnimation();
+    }
   }
 });
 
@@ -164,6 +248,7 @@ document.querySelectorAll("[data-close]").forEach(function (button) {
 document.addEventListener("keydown", function (event) {
   if (event.key === "Escape") {
     closeModal();
+    closeMonthPicker();
     setMoreMenuOpen(false);
   }
 });

@@ -21,10 +21,28 @@ function openAddForm(type) {
   openTransactionForm(type, "Add transaction");
 }
 
+function findTransactionById(id) {
+  for (let i = 0; i < appData.transactions.length; i++) {
+    if (appData.transactions[i].id === id) {
+      return appData.transactions[i];
+    }
+  }
+  return null;
+}
+
+function createTransactionId() {
+  let number = Date.now();
+  while (findTransactionById("t" + number) !== null) {
+    number++;
+  }
+  return "t" + number;
+}
+
 function openEditForm(id) {
-  const transaction = appData.transactions.find(function (item) {
-    return item.id === id;
-  });
+  const transaction = findTransactionById(id);
+  if (transaction === null) {
+    return;
+  }
   editingId = id;
   formCategory = transaction.category;
   amountInput.value = String(transaction.amount).replace(".", ",");
@@ -49,28 +67,34 @@ function setFormType(type) {
     formCategory = "";
   }
   document.querySelectorAll("#typeButtons button").forEach(function (button) {
-    button.setAttribute("aria-pressed", button.dataset.type === type);
+    const isSelected = button.dataset.type === type;
+    button.classList.toggle("selected", isSelected);
+    button.setAttribute("aria-pressed", isSelected);
   });
   renderCategoryButtons();
 }
 
 function renderCategoryButtons() {
   const container = document.getElementById("categoryButtons");
-  container.replaceChildren();
+  container.textContent = "";
   container.classList.toggle("income-choices", formType === "income");
   getCategories(formType).forEach(function (category) {
     const button = createElement("button", "choice", category);
+    const isSelected = category === formCategory;
     button.type = "button";
     button.dataset.category = category;
-    button.setAttribute("aria-pressed", category === formCategory);
-    container.appendChild(button);
+    button.classList.toggle("selected", isSelected);
+    button.setAttribute("aria-pressed", isSelected);
+    container.append(button);
   });
 }
 
 function selectFormCategory(category) {
   formCategory = category;
   document.querySelectorAll("#categoryButtons button").forEach(function (button) {
-    button.setAttribute("aria-pressed", button.dataset.category === category);
+    const isSelected = button.dataset.category === category;
+    button.classList.toggle("selected", isSelected);
+    button.setAttribute("aria-pressed", isSelected);
   });
   setFieldError("category", "");
 }
@@ -115,7 +139,7 @@ function validateTransactionForm() {
 
 function saveTransactionForm() {
   const transaction = {
-    id: editingId === null ? "t" + Date.now() : editingId,
+    id: editingId === null ? createTransactionId() : editingId,
     type: formType,
     amount: parseAmount(amountInput.value),
     category: formCategory,
@@ -152,6 +176,18 @@ document.getElementById("categoryButtons").addEventListener("click", function (e
   if (button) {
     selectFormCategory(button.dataset.category);
   }
+});
+
+amountInput.addEventListener("input", function () {
+  setFieldError("amount", "");
+});
+
+dateInput.addEventListener("input", function () {
+  setFieldError("date", "");
+});
+
+descriptionInput.addEventListener("input", function () {
+  setFieldError("description", "");
 });
 
 transactionForm.addEventListener("submit", function (event) {

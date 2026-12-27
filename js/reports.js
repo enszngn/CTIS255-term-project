@@ -28,9 +28,9 @@ function renderMonthChart(report) {
     tallest = Math.max(tallest, item.totals.income, item.totals.expenses);
   });
 
-  chart.replaceChildren();
+  chart.textContent = "";
   report.months.forEach(function (item) {
-    chart.appendChild(createChartColumn(item, tallest, item.month === report.highestMonth));
+    chart.append(createChartColumn(item, tallest, item.month === report.highestMonth));
   });
 }
 
@@ -44,15 +44,15 @@ function createChartColumn(item, tallest, isHighest) {
     + ", expenses " + formatMoney(item.totals.expenses));
 
   const bars = createElement("span", "chart-bars");
-  bars.appendChild(createChartBar("income-bar", item.totals.income, tallest));
-  bars.appendChild(createChartBar("expense-bar", item.totals.expenses, tallest));
-  column.appendChild(bars);
+  bars.append(createChartBar("income-bar", item.totals.income, tallest));
+  bars.append(createChartBar("expense-bar", item.totals.expenses, tallest));
+  column.append(bars);
 
   // Phones show only the first letter, the rest is hidden in style.css
   const name = getShortMonthName(item.month);
   const label = createElement("span", "chart-label", name[0]);
-  label.appendChild(createElement("span", "desktop-only", name.slice(1)));
-  column.appendChild(label);
+  label.append(createElement("span", "desktop-only", name.slice(1)));
+  column.append(label);
   return column;
 }
 
@@ -67,27 +67,29 @@ function createChartBar(className, amount, tallest) {
 
 function renderReportTable(report) {
   const rows = document.getElementById("reportRows");
-  rows.replaceChildren();
+  rows.textContent = "";
   report.months.forEach(function (item) {
     const monthButton = createElement("button", "button text-button", getShortMonthName(item.month));
     monthButton.type = "button";
     monthButton.dataset.month = item.month;
     monthButton.setAttribute("aria-label", formatMonth(item.month));
     const monthCell = createElement("td", "");
-    monthCell.appendChild(monthButton);
-    rows.appendChild(createReportRow(monthCell, item.totals));
+    monthCell.append(monthButton);
+    rows.append(createReportRow(monthCell, item.totals));
   });
 
   const totalCell = createElement("th", "", "Total");
-  document.getElementById("reportTotal").replaceChildren(createReportRow(totalCell, report.totals));
+  const totalContainer = document.getElementById("reportTotal");
+  totalContainer.textContent = "";
+  totalContainer.append(createReportRow(totalCell, report.totals));
 }
 
 function createReportRow(firstCell, totals) {
   const row = createElement("tr", "");
-  row.appendChild(firstCell);
-  row.appendChild(createElement("td", "number income", "+" + formatMoney(totals.income)));
-  row.appendChild(createElement("td", "number expense", "−" + formatMoney(totals.expenses)));
-  row.appendChild(createElement("td", "number", formatMoney(totals.net)));
+  row.append(firstCell);
+  row.append(createElement("td", "number income", "+" + formatMoney(totals.income)));
+  row.append(createElement("td", "number expense", "−" + formatMoney(totals.expenses)));
+  row.append(createElement("td", "number", formatMoney(totals.net)));
   return row;
 }
 

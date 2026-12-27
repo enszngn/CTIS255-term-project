@@ -14,8 +14,9 @@ function roundMoney(amount) {
 
 // period is a month ("2026-12") or a year ("2026"), because dates start with both
 function getTransactionsIn(transactions, period) {
+  const prefix = period + "-";
   return transactions.filter(function (transaction) {
-    return transaction.date.startsWith(period + "-");
+    return transaction.date.slice(0, prefix.length) === prefix;
   });
 }
 
@@ -125,7 +126,7 @@ function shiftMonth(month, step) {
 
 // 1200 gives ₺1.200 and 85.5 gives ₺85,50
 function formatMoney(amount) {
-  const decimals = Number.isInteger(amount) ? 0 : 2;
+  const decimals = Math.floor(amount) === amount ? 0 : 2;
   const text = Math.abs(amount).toLocaleString("tr-TR", {
     minimumFractionDigits: decimals,
     maximumFractionDigits: decimals
@@ -166,20 +167,32 @@ function formatCount(count, word) {
 // Accepts 85.50 and 85,50. Anything else gives NaN, including 1.200,
 // because it could mean either 1200 or 1.2.
 function parseAmount(text) {
-  const trimmed = text.trim();
-  if (!/^\d+([.,]\d{1,2})?$/.test(trimmed)) {
+  const normalized = text.trim().replace(",", ".");
+  const parts = normalized.split(".");
+  if (parts.length > 2) {
     return NaN;
   }
-  return Number(trimmed.replace(",", "."));
+  if (!isDigits(parts[0])) {
+    return NaN;
+  }
+  if (parts.length === 2 && (!isDigits(parts[1]) || parts[1].length > 2)) {
+    return NaN;
+  }
+  return Number(normalized);
 }
 
 // Makes IŞIK, ışık and isik the same text, so search finds all of them
 function normalizeText(text) {
-  const turkish = "ışğüöçâîû";
-  const plain = "isguocaiu";
-  let result = text.toLocaleLowerCase("tr-TR");
-  for (let i = 0; i < turkish.length; i++) {
-    result = result.replaceAll(turkish[i], plain[i]);
+  const turkish = "IıİşŞğĞüÜöÖçÇâÂîÎûÛ";
+  const plain = "iiissgguuooccaaiiuu";
+  let result = "";
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (ch === "\u0307") {
+      continue;
+    }
+    const index = turkish.indexOf(ch);
+    result += index !== -1 ? plain[index] : ch.toLowerCase();
   }
   return result;
 }
