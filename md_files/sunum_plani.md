@@ -20,6 +20,31 @@ Dosyaları satır sayısına göre değil, **birbiriyle konuşan parçalara gör
 
 ---
 
+## Ortak Hızlı Referans (Herkes Bilsin)
+
+**4 temel değişken:**
+
+| Değişken | Ne tutar | Dosya |
+|---|---|---|
+| `appData` | Bütün işlemler ve bütçeler | [storage.js](../js/storage.js#L14) |
+| `selectedCurrency` | `"TRY"` veya `"USD"` | [storage.js](../js/storage.js#L15) |
+| `selectedMonth` | Dashboard ve Budget'ın ayı, ör. `"2026-12"` | [app.js](../js/app.js#L6) |
+| `selectedYear` | Reports'un yılı, ör. `"2026"` | [app.js](../js/app.js#L7) |
+
+**İçini açmadan bilinmesi gereken ortak fonksiyonlar:**
+
+| Fonksiyon | Ne yapar |
+|---|---|
+| `getTransactionsIn(liste, "2026-12")` | O ayın (veya yılın `"2026"`) işlemlerini verir ([calc.js](../js/calc.js#L18)) |
+| `getTotals(liste)` | `{ income, expenses, net }` döndürür ([calc.js](../js/calc.js#L35)) |
+| `formatMoney(85.5)` | Seçili kura göre `₺85,50` (veya `$1.71`) yazısını verir ([calc.js](../js/calc.js#L169)) |
+| `createElement("p", "muted", "yazı")` | `textContent` ile güvenli yeni HTML elemanı üretir ([ui.js](../js/ui.js#L12)) |
+| `setFieldError("amount", "mesaj")` | Alanın altına hata yazar, `""` hatayı temizler ([ui.js](../js/ui.js#L22)) |
+| `openModal` / `closeModal` | Modal pencereyi açar / kapatır ([ui.js](../js/ui.js#L90-L109)) |
+| `askConfirmation(soru, buton, işlem)` | Onay penceresi açar, kırmızı butona basılırsa işlemi çalıştırır ([ui.js](../js/ui.js#L116)) |
+
+---
+
 ## Sunumdan 5 Dakika Önce
 
 - [ ] `index.html` dosyasını **çift tıklayarak (`file://`)** açın (`file://` ve Live Server'ın `localStorage`'ı ayrıdır).
@@ -126,9 +151,11 @@ Dosyaları satır sayısına göre değil, **birbiriyle konuşan parçalara gör
 | Tarihler neden `"YYYY-MM-DD"` string? | Saat dilimi kayması olmasın, ay filtreleme (`date.slice(0, 7)`) ve sıralama kolay olsun diye. | Kişi 2 / 3 |
 | Türkçe arama nasıl çalışıyor? | `normalizeText()` hem aramayı hem açıklamayı düz küçük harfe (`I/ı/İ → i`, `Ş/ş → s`...) çevirir. | Kişi 2 / 3 |
 | Ortalama gider neden 12'ye bölünmüyor? | Eksik aylar ortalamayı düşürür; sadece işlemi olan ay sayısına (`activeMonths`) bölünüyor. | Kişi 3 |
-| Dolar modunda veri bozuluyor mu? | Hayır, hep TL tutulur (`USD_RATE = 50`). `getAmountToSave()` tutara dokunulmadıysa eski TL değerini aynen korur. | Kişi 3 |
+| Dolar modunda veri bozuluyor mu? | Hayır, hep TL tutulur (`USD_RATE = 50`). Dolar yuvarlandığı için geri çevirince tutar değişebilirdi (`59,99 → 60`); `getAmountToSave()` yazı değişmediyse eski TL tutarını aynen korur. | Kişi 3 |
 | Bozuk JSON yüklenirse ne olur? | `parseData()` `null` döner, `"Invalid file"` yazar, mevcut veriye dokunmaz. | Kişi 3 |
 | `script` sırası neden böyle? | ES module yok; önce temel katmanlar (`storage`, `calc`, `ui`), sonra paneller, en son `app.js` yüklenir. | Kişi 1 |
+| Kayıt başarısız olursa ne olur? | `saveData()` `try/catch` içinde `false` döndürür; `saveAndRefresh()` de toast olarak `"Could not save"` gösterir. | Kişi 3 |
+| `isRealDate()` tam olarak ne yapıyor? | JavaScript `2026-02-31`'i 3 Mart'a çevirir. Tarihi tekrar yazıya (`toDateText`) çevirip ilk hâliyle karşılaştırırız; farklıysa gerçek tarih değildir. | Kişi 3 |
 
 ---
 
