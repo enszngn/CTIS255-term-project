@@ -1036,6 +1036,16 @@ button.category-row:hover,
     padding: 16px;
   }
 
+  /* Long category names must fit on one line in the form */
+  .modal-box {
+    padding: 16px;
+  }
+
+  .choice {
+    padding: 0;
+    font-size: 12px;
+  }
+
   .two-columns {
     flex-direction: column;
   }
