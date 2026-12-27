@@ -1,5 +1,7 @@
 // calc.js: all calculations and text formats. Nothing here changes the page or the data.
 
+const USD_RATE = 50;
+
 const MONTH_NAMES = [
   "January", "February", "March", "April", "May", "June",
   "July", "August", "September", "October", "November", "December"
@@ -14,8 +16,9 @@ function roundMoney(amount) {
 
 // period is a month ("2026-12") or a year ("2026"), because dates start with both
 function getTransactionsIn(transactions, period) {
+  const prefix = period + "-";
   return transactions.filter(function (transaction) {
-    return transaction.date.startsWith(period + "-");
+    return transaction.date.slice(0, prefix.length) === prefix;
   });
 }
 
@@ -103,36 +106,77 @@ function getYearReport(transactions, year) {
   };
 }
 
+/* ---------- Sort ---------- */
+
+// order is "date-desc", "date-asc", "amount-desc" or "amount-asc". Returns a new list.
+function sortTransactions(transactions, order) {
+  const parts = order.split("-");
+  const field = parts[0];
+  const direction = parts[1] === "asc" ? 1 : -1;
+  // Copied in reverse, so on the same date the last added one comes first
+  const copy = [];
+  for (let i = transactions.length - 1; i >= 0; i--) {
+    copy.push(transactions[i]);
+  }
+  return copy.sort(function (a, b) {
+    if (a[field] === b[field]) {
+      return 0;
+    }
+    return a[field] > b[field] ? direction : -direction;
+  });
+}
+
 /* ---------- Dates ---------- */
 
+// padTwo(5) gives "05"
 function padTwo(number) {
   return String(number).padStart(2, "0");
 }
 
+// Gives a Date object as "2026-12-05"
+function toDateText(date) {
+  return String(date.getFullYear()).padStart(4, "0") + "-" + padTwo(date.getMonth() + 1) + "-" + padTwo(date.getDate());
+}
+
 function getToday() {
-  const now = new Date();
-  return now.getFullYear() + "-" + padTwo(now.getMonth() + 1) + "-" + padTwo(now.getDate());
+  return toDateText(new Date());
 }
 
 // shiftMonth("2026-12", 1) gives "2027-01"
 function shiftMonth(month, step) {
-  const parts = month.split("-").map(Number);
-  const date = new Date(parts[0], parts[1] - 1 + step, 1);
-  return date.getFullYear() + "-" + padTwo(date.getMonth() + 1);
+  const date = new Date(Number(month.slice(0, 4)), Number(month.slice(5, 7)) - 1 + step, 1);
+  return toDateText(date).slice(0, 7);
+}
+
+// JavaScript turns 2026-02-31 into 3 March, so the date is written back and compared
+function isRealDate(text) {
+  if (typeof text !== "string" || text.length !== 10) {
+    return false;
+  }
+  const date = new Date(Number(text.slice(0, 4)), Number(text.slice(5, 7)) - 1, Number(text.slice(8)));
+  return !isNaN(date) && toDateText(date) === text;
 }
 
 /* ---------- Formats ---------- */
 
-// 1200 gives ₺1.200 and 85.5 gives ₺85,50
+// Data is always stored in lira. Gives the amount in the currency on the screen.
+function toDisplayAmount(amount) {
+  return selectedCurrency === "USD" ? roundMoney(amount / USD_RATE) : amount;
+}
+
+// 1200 gives ₺1.200 (or $24 in USD) and 85.5 gives ₺85,50 (or $1.71 in USD)
 function formatMoney(amount) {
-  const decimals = Number.isInteger(amount) ? 0 : 2;
-  const text = Math.abs(amount).toLocaleString("tr-TR", {
+  const isUsd = selectedCurrency === "USD";
+  const value = toDisplayAmount(amount);
+  const decimals = Math.floor(value) === value ? 0 : 2;
+  const text = Math.abs(value).toLocaleString(isUsd ? "en-US" : "tr-TR", {
     minimumFractionDigits: decimals,
     maximumFractionDigits: decimals
   });
-  return (amount < 0 ? "−₺" : "₺") + text;
+  return (value < 0 ? "−" : "") + (isUsd ? "$" : "₺") + text;
 }
 
+// Income gives +₺85,50 and an expense gives −₺85,50
 function formatSignedAmount(transaction) {
   const sign = transaction.type === "income" ? "+" : "−";
   return sign + formatMoney(transaction.amount);
@@ -140,15 +184,12 @@ function formatSignedAmount(transaction) {
 
 // "2026-12" gives "December 2026"
 function formatMonth(month) {
-  return getMonthName(month) + " " + month.slice(0, 4);
+  return MONTH_NAMES[Number(month.slice(5, 7)) - 1] + " " + month.slice(0, 4);
 }
 
-function getMonthName(month) {
-  return MONTH_NAMES[Number(month.slice(5, 7)) - 1];
-}
-
+// "2026-12" gives "Dec"
 function getShortMonthName(month) {
-  return getMonthName(month).slice(0, 3);
+  return MONTH_NAMES[Number(month.slice(5, 7)) - 1].slice(0, 3);
 }
 
 // "2026-12-05" gives "5 Dec 2026"
@@ -161,25 +202,73 @@ function formatCount(count, word) {
   return count + " " + word + (count === 1 ? "" : "s");
 }
 
-/* ---------- Text input ---------- */
+/* ---------- Amount inputs ---------- */
 
-// Accepts 85.50 and 85,50. Anything else gives NaN, including 1.200,
-// because it could mean either 1200 or 1.2.
+// Turns typed text into a number. Accepts 85.50 and 85,50. Anything else gives NaN,
+// including 1.200, because it could mean either 1200 or 1.2.
 function parseAmount(text) {
-  const trimmed = text.trim();
-  if (!/^\d+([.,]\d{1,2})?$/.test(trimmed)) {
+  const normalized = text.trim().replace(",", ".");
+  for (let i = 0; i < normalized.length; i++) {
+    if (!"0123456789.".includes(normalized[i])) {
+      return NaN;
+    }
+  }
+  const parts = normalized.split(".");
+  const hasWrongDecimals = parts.length === 2 && (parts[1] === "" || parts[1].length > 2);
+  if (parts[0] === "" || parts.length > 2 || hasWrongDecimals) {
     return NaN;
   }
-  return Number(trimmed.replace(",", "."));
+  return Number(normalized);
 }
+
+// An amount is a number above 0 with at most 2 decimals
+function isValidAmount(amount) {
+  return typeof amount === "number"
+    && !isNaN(amount)
+    && amount !== Infinity
+    && amount > 0
+    && roundMoney(amount) === amount;
+}
+
+// Returns the error message for the typed amount, or "" if it is valid
+function getAmountError(text) {
+  if (isValidAmount(parseAmount(text))) {
+    return "";
+  }
+  return "Enter an amount like " + (selectedCurrency === "USD" ? "12.50" : "85,50");
+}
+
+// The text written into an amount input: 85.5 gives "85,5" (or "1.71" in USD)
+function getAmountInputText(amount) {
+  const text = String(toDisplayAmount(amount));
+  return selectedCurrency === "USD" ? text : text.replace(".", ",");
+}
+
+// Turns the typed amount into lira for saving. oldAmount is undefined for a new entry.
+// Dollars are rounded, so converting them back can change the amount: 59.99 would become 60.
+// If the user did not change the text, the old amount is kept as it is.
+function getAmountToSave(text, oldAmount) {
+  if (oldAmount !== undefined && text === getAmountInputText(oldAmount)) {
+    return oldAmount;
+  }
+  const amount = parseAmount(text);
+  return selectedCurrency === "USD" ? roundMoney(amount * USD_RATE) : amount;
+}
+
+/* ---------- Search ---------- */
 
 // Makes IŞIK, ışık and isik the same text, so search finds all of them
 function normalizeText(text) {
-  const turkish = "ışğüöçâîû";
-  const plain = "isguocaiu";
-  let result = text.toLocaleLowerCase("tr-TR");
-  for (let i = 0; i < turkish.length; i++) {
-    result = result.replaceAll(turkish[i], plain[i]);
+  const turkish = "IıİşŞğĞüÜöÖçÇâÂîÎûÛ";
+  const plain = "iiissgguuooccaaiiuu";
+  let result = "";
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (ch === "\u0307") {
+      continue;
+    }
+    const index = turkish.indexOf(ch);
+    result += index !== -1 ? plain[index] : ch.toLowerCase();
   }
   return result;
 }

@@ -303,14 +303,16 @@ One object under one `localStorage` key. The exported file has the same shape.
 ```
 index.html
 css/style.css
-js/storage.js        save, load, import, export
-js/calc.js           totals, percentages, formatting
+js/storage.js        data, checks, save, load
+js/calc.js           totals, percentages, sorting, formatting
+js/ui.js             shared bars, field errors, dialogs, toast
 js/form.js           add / edit dialog and validation
 js/dashboard.js
 js/transactions.js
 js/budget.js
 js/reports.js
-js/app.js            start, menu, screen updates
+js/data.js           JSON export and import
+js/app.js            start, menu, currency, month, screen updates
 data/sample.json     demo data
 ```
 
@@ -322,7 +324,8 @@ data/sample.json     demo data
 
 **Modularity**
 - Each file has one job and starts with a short comment that says what it does.
-- Each function does one thing.
+- Each function or event listener does one user job from start to end. Long ones have numbered step comments.
+- Code used in one place stays there. Code used in two or more places becomes a shared function with a short comment about what it takes and gives.
 - All calculations live in `calc.js`. Panels never calculate totals themselves.
 - Shared parts, such as category bars, are written once and reused.
 - After any data change: save, then call one shared function that updates the screen.
