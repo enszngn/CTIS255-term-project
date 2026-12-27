@@ -10,7 +10,7 @@ function renderReports() {
   document.getElementById("reportExpenses").textContent = "↓ " + formatMoney(report.totals.expenses);
   document.getElementById("reportAverage").textContent = "Avg expenses " + formatMoney(report.average);
   document.getElementById("reportHighest").textContent =
-    report.highestMonth === null ? "" : "Highest " + getShortMonthName(report.highestMonth);
+    report.highestMonth === null ? "" : "Highest expenses: " + getShortMonthName(report.highestMonth) + " (" + formatMoney(report.highestExpenses) + ")";
 
   // 2. Chart, table and categories
   renderMonthChart(report);

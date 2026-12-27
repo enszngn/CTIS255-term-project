@@ -102,6 +102,7 @@ function getYearReport(transactions, year) {
     totals: yearTotals,
     average: activeMonths === 0 ? 0 : Math.round(yearTotals.expenses / activeMonths),
     highestMonth: highest === null ? null : highest.month,
+    highestExpenses: highest === null ? 0 : highest.totals.expenses,
     categories: getCategoryTotals(inYear)
   };
 }
