@@ -171,4 +171,73 @@ Dosyaları satır sayısına göre değil, **birbiriyle konuşan parçalara gör
 | Ana yeşil rengi değiştir | [style.css:4](../css/style.css#L4) | `--brand: #1F5C43;` |
 | Silme animasyon süresi | [transactions.js:10](../js/transactions.js#L10) | `const ROW_LEAVE_TIME = 200;` |
 
+---
+
+## Tüm Tuşlar → Kod Kısayolları
+
+Sunumda *"şu tuşa basınca hangi kod çalışıyor?"* diye aramamak için panel panel tüm butonlar ve ilgili satırlar:
+
+### Menü & Genel
+| Tuş | HTML | JS Kodu |
+|---|---|---|
+| `Dashboard` / `Transactions` / `Budget` / `Reports` / `Data` / `Team` | [index.html:14-21](../index.html#L14-L21) | [app.js:65-75](../js/app.js#L65-L75) |
+| `More` *(mobil)* | [index.html:30](../index.html#L30) | [app.js:78-81](../js/app.js#L78-L81) |
+| `Currency (₺ / $)` | [index.html:27](../index.html#L27) | [app.js:105-107](../js/app.js#L105-L107) |
+| `₺ TRY` / `$ USD` | [index.html:24-25](../index.html#L24-L25) | [app.js:109-119](../js/app.js#L109-L119) |
+| `+ Expense` / `+ Income` *(tüm paneller + mobil sabit)* | [index.html:38](../index.html#L38), [L60-L61](../index.html#L60-L61), [L250](../index.html#L250) | [app.js:171-173](../js/app.js#L171-L173) |
+| `‹` / `›` *(Ay değiştir — Dashboard & Budget)* | [index.html:44](../index.html#L44), [L46](../index.html#L46), [L138](../index.html#L138), [L140](../index.html#L140) | [app.js:186-188](../js/app.js#L186-L188) |
+| Ortadaki ay adı *(Ay seçiciyi aç/kapat)* | [index.html:45](../index.html#L45), [L139](../index.html#L139) | [app.js:175-184](../js/app.js#L175-L184) |
+| Ay seçici `‹` / `›` *(Yıl değiştir)* | [index.html:256](../index.html#L256), [L258](../index.html#L258) | [app.js:150-155](../js/app.js#L150-L155) |
+| Ay seçici `Jan–Dec` | *(JS ile üretilir)* | [app.js:156-157](../js/app.js#L156-L157) |
+| Ay seçici `This month` | [index.html:262](../index.html#L262) | [app.js:158-161](../js/app.js#L158-L161) |
+| `Escape` *(Modal ve menüleri kapat)* | — | [app.js:96-101](../js/app.js#L96-L101) |
+
+### Dashboard
+| Tuş | HTML | JS Kodu |
+|---|---|---|
+| `Set a budget` *(limit yokken)* | [index.html:59](../index.html#L59) | [dashboard.js:72-75](../js/dashboard.js#L72-L75) |
+| Kategori barı *(filtreli Transactions açar)* | *(JS ile üretilir)* | [dashboard.js:54-59](../js/dashboard.js#L54-L59) |
+| `Recent` işlem satırı *(düzenleme açar)* | *(JS ile üretilir)* | [dashboard.js:61-66](../js/dashboard.js#L61-L66) |
+| `View all` | [index.html:73](../index.html#L73) | [dashboard.js:68-70](../js/dashboard.js#L68-L70) |
+
+### Transactions
+| Tuş / Kontrol | HTML | JS Kodu |
+|---|---|---|
+| `Search` kutusu *(canlı arama)* | [index.html:84](../index.html#L84) | [transactions.js:154](../js/transactions.js#L154) |
+| `Filter` *(mobil)* | [index.html:86](../index.html#L86) | [transactions.js:162-164](../js/transactions.js#L162-L164) |
+| `Type` / `Category` / `Month` / `Sort` | [index.html:91-107](../index.html#L91-L107) | [transactions.js:155](../js/transactions.js#L155) |
+| `Edit` *(satır/kart)* | *(JS ile üretilir)* | [transactions.js:131-134](../js/transactions.js#L131-L134) |
+| `Delete` *(satır/kart)* | *(JS ile üretilir)* | [transactions.js:136-149](../js/transactions.js#L136-L149) |
+| `Clear filters` | [index.html:132](../index.html#L132) | [transactions.js:157-159](../js/transactions.js#L157-L159) |
+
+### Budget
+| Tuş | HTML | JS Kodu |
+|---|---|---|
+| `Set a budget` | [index.html:162](../index.html#L162) | [budget.js:49](../js/budget.js#L49) → [openBudgetForm](../js/budget.js#L33-L40) |
+| `Edit` | [index.html:163](../index.html#L163) | [budget.js:50](../js/budget.js#L50) → [openBudgetForm](../js/budget.js#L33-L40) |
+| `Remove` | [index.html:164](../index.html#L164) | [budget.js:67-72](../js/budget.js#L67-L72) |
+| `Save` *(limit formu)* | [index.html:173](../index.html#L173) | [budget.js:57-65](../js/budget.js#L57-L65) |
+| `Cancel` *(limit formu)* | [index.html:174](../index.html#L174) | [budget.js:51](../js/budget.js#L51) → [closeBudgetForm](../js/budget.js#L42-L45) |
+
+### Reports
+| Tuş | HTML | JS Kodu |
+|---|---|---|
+| `‹` / `›` *(Yıl değiştir)* | [index.html:182](../index.html#L182), [L184](../index.html#L184) | [app.js:190-197](../js/app.js#L190-L197) |
+| Grafik sütunu / Tablo ay adı *(Dashboard açar)* | *(JS ile üretilir)* | [reports.js:92-98](../js/reports.js#L92-L98) |
+
+### Data
+| Tuş | HTML | JS Kodu |
+|---|---|---|
+| `Export` | [index.html:231](../index.html#L231) | [data.js:8-24](../js/data.js#L8-L24) |
+| `Import` *(gizli dosya seçiciyi açar)* | [index.html:232](../index.html#L232), [L235](../index.html#L235) | [data.js:29-73](../js/data.js#L29-L73) |
+
+### Modallar (`formModal` & `confirmModal`)
+| Tuş | HTML | JS Kodu |
+|---|---|---|
+| `− Expense` / `+ Income` *(tip seçimi)* | [index.html:271-272](../index.html#L271-L272) | [form.js:69-74](../js/form.js#L69-L74) |
+| Kategori butonları *(9 gider / 4 gelir)* | *(JS ile üretilir)* | [form.js:76-85](../js/form.js#L76-L85) |
+| `Save` *(işlem formu, `Enter` dahil)* | [index.html:295](../index.html#L295) | [form.js:103-149](../js/form.js#L103-L149) |
+| Onay kırmızı butonu (`Delete` / `Replace` / `Remove`) | [index.html:306](../index.html#L306) | [ui.js:123-129](../js/ui.js#L123-L129) |
+| `Cancel` *(iki modalda da)* | [index.html:296](../index.html#L296), [L307](../index.html#L307) | [ui.js:131-133](../js/ui.js#L131-L133) |
+
 > **Küçük not:** [ui.js:94](../js/ui.js#L94) ve [L105](../js/ui.js#L105)'te `inert = true/false` var; hoca sorarsa *"modal açıkken arka planı tıklamaya ve `Tab` ile geçmeye kilitliyor"* diye cevaplayın.
